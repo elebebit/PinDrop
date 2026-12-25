@@ -28,6 +28,9 @@ struct MapScreen: View {
     @State private var simulated: String?
     @State private var failed = false
     @State private var selectionTick = 0
+    @State private var actionTick = 0
+    @State private var successTick = 0
+    @State private var errorTick = 0
     @FocusState private var typing: Bool
 
     private var parsedCoordinate: CLLocationCoordinate2D? {
@@ -49,7 +52,11 @@ struct MapScreen: View {
         name = places.favorite(for: value)?.name ?? title
         status = ""
         selectionTick += 1
-        if focus { camera = .region(.init(center: value, latitudinalMeters: 1200, longitudinalMeters: 1200)) }
+        if focus {
+            withAnimation(.easeInOut(duration: 0.45)) {
+                camera = .region(.init(center: value, latitudinalMeters: 1200, longitudinalMeters: 1200))
+            }
+        }
     }
 
     func find() {
@@ -109,6 +116,7 @@ struct MapScreen: View {
         busy = true
         failed = false
         status = "正在处理…"
+        actionTick += 1
         Task { @MainActor in
             defer { busy = false }
             do {
@@ -127,8 +135,13 @@ struct MapScreen: View {
                     status = try await vpn.perform(command, phone: phone) { status = $0 }
                     if case .clear = command { simulated = nil }
                 }
+                successTick += 1
             }
-            catch { failed = true; status = error.localizedDescription }
+            catch {
+                failed = true
+                status = error.localizedDescription
+                errorTick += 1
+            }
         }
     }
 
@@ -142,6 +155,9 @@ struct MapScreen: View {
             }
         }
         .sensoryFeedback(.selection, trigger: selectionTick)
+        .sensoryFeedback(.impact(weight: .light), trigger: actionTick)
+        .sensoryFeedback(.success, trigger: successTick)
+        .sensoryFeedback(.error, trigger: errorTick)
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
@@ -163,10 +179,13 @@ struct MapScreen: View {
                                 status = ""
                             } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                             .accessibilityLabel("清空搜索")
+                            .transition(.scale(scale: 0.85).combined(with: .opacity))
                             Button("搜索", action: find).fontWeight(.semibold)
+                                .transition(.scale(scale: 0.85).combined(with: .opacity))
                         }
                     }.padding(.horizontal, 16).frame(height: 50)
                         .background(.regularMaterial, in: Capsule())
+                        .animation(.snappy(duration: 0.2), value: query.isEmpty)
 
                     Button { typing = false; showPlaces = true } label: {
                         Image(systemName: "star.fill").font(.title3)
@@ -239,11 +258,12 @@ struct MapScreen: View {
                             }
                         }
                     }.frame(maxHeight: 220).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
             .padding(.horizontal, 16).padding(.top, 6)
             .shadow(color: .black.opacity(0.09), radius: 8, y: 3)
-            .animation(.snappy(duration: 0.22), value: hasDropdown)
+            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: hasDropdown)
             .disabled(busy)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -251,6 +271,7 @@ struct MapScreen: View {
                 HStack(spacing: 10) {
                     Image(systemName: point == nil ? "map.fill" : "mappin.circle.fill")
                         .font(.title2).foregroundStyle(point == nil ? Color.blue : Color.red)
+                        .contentTransition(.symbolEffect(.replace))
                     Text(point == nil ? "轻点地图选择位置" : name).font(.headline).lineLimit(2)
                     Spacer()
                     if let point {
@@ -265,26 +286,38 @@ struct MapScreen: View {
                             Image(systemName: starred ? "star.fill" : "star")
                                 .font(.title3)
                                 .foregroundStyle(starred ? Color.orange : Color.secondary)
+                                .contentTransition(.symbolEffect(.replace))
                                 .padding(4)
                         }
                         .buttonStyle(.plain)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
                         .accessibilityLabel(starred ? "取消收藏" : "收藏此地点")
                     }
                     if phone.paired {
                         Label(vpn.state == .connected ? "VPN 已连接" : "已配对", systemImage: "circle.fill")
                             .font(.caption2.weight(.medium)).foregroundStyle(vpn.state == .connected ? Color.green : Color.secondary)
+                            .contentTransition(.interpolate)
                     }
                 }
                 if let point {
                     Text(String(format: "%.6f, %.6f", point.latitude, point.longitude))
                         .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).textSelection(.enabled)
+                        .contentTransition(.numericText())
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
                 if let simulated, vpn.state == .connected {
                     Label("模拟位置 · " + simulated, systemImage: "location.fill")
                         .font(.subheadline).foregroundStyle(.blue)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
                 if !status.isEmpty {
-                    Text(status).font(.footnote).foregroundStyle(failed ? Color.red : Color.secondary).textSelection(.enabled)
+                    HStack(spacing: 8) {
+                        if busy {
+                            ProgressView().controlSize(.small)
+                        }
+                        Text(status).font(.footnote).foregroundStyle(failed ? Color.red : Color.secondary).textSelection(.enabled)
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
                 if !phone.paired {
                     Button { setup = true } label: {
@@ -303,7 +336,10 @@ struct MapScreen: View {
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .shadow(color: .black.opacity(0.1), radius: 12, y: 4)
                 .padding(.horizontal, 14).padding(.bottom, 8)
-                .animation(.snappy(duration: 0.22), value: point != nil)
+                .animation(.spring(response: 0.34, dampingFraction: 0.84), value: point != nil)
+                .animation(.spring(response: 0.32, dampingFraction: 0.86), value: status)
+                .animation(.spring(response: 0.32, dampingFraction: 0.86), value: simulated)
+                .animation(.snappy(duration: 0.22), value: busy)
                 .disabled(busy)
         }
         .task {

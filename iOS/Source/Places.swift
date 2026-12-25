@@ -197,6 +197,7 @@ struct SavedPlacesSheet: View {
 
     @State private var renaming: SavedPlace?
     @State private var draftName = ""
+    @State private var feedbackTick = 0
 
     var body: some View {
         NavigationStack {
@@ -239,6 +240,9 @@ struct SavedPlacesSheet: View {
             }
             .navigationTitle("收藏与历史")
             .navigationBarTitleDisplayMode(.inline)
+            .sensoryFeedback(.selection, trigger: feedbackTick)
+            .animation(.snappy(duration: 0.25), value: store.favorites)
+            .animation(.snappy(duration: 0.25), value: store.recents)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
@@ -301,6 +305,7 @@ struct SavedPlacesSheet: View {
             } else {
                 Button {
                     store.toggleFavorite(name: place.name, coordinate: place.coordinate)
+                    feedbackTick += 1
                 } label: {
                     Image(systemName: "star")
                         .font(.subheadline)
