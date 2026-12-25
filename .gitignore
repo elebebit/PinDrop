@@ -1,0 +1,20 @@
+# Build outputs & caches
+build/
+DerivedData/
+.build/
+*.log
+*.dmg
+*.app/
+
+# macOS & Xcode user files
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Sensitive signing & device pairing files
+*.mobileprovision
+*.p12
+*.cer
+*pairing*.plist
+PinDrop-import.plist

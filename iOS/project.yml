@@ -1,0 +1,62 @@
+name: PinDrop
+targets:
+  PinDrop:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.4"
+    sources: [Source]
+    dependencies:
+      - target: PinDropTunnel
+        embed: true
+    entitlements:
+      path: PinDrop.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cc.longlab.pindrop.local
+        DEVELOPMENT_TEAM: YOUR_TEAM_ID
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        "SWIFT_OBJC_BRIDGING_HEADER[sdk=iphoneos*]": Vendor/idevice.h
+        "OTHER_LDFLAGS[sdk=iphoneos*]": "$(inherited) -L$(PROJECT_DIR)/Vendor -lidevice_ffi -framework Security -framework SystemConfiguration -lz -lc++"
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: PinDrop
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "2"
+        NSLocalNetworkUsageDescription: 用于配对这台 iPhone，并通过本机回环网络设置或恢复模拟定位。
+        NSBonjourServices: ["_remotepairing._tcp", "_remotepairing-pairable-host._tcp"]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+
+  PinDropTunnel:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.4"
+    sources: [Tunnel]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cc.longlab.pindrop.local.tunnel
+        DEVELOPMENT_TEAM: YOUR_TEAM_ID
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+    entitlements:
+      path: PinDropTunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    info:
+      path: TunnelInfo.plist
+      properties:
+        CFBundleDisplayName: 本机回环
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "2"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider

@@ -1,0 +1,452 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1301D1120E06F138A812F035 /* Reflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674061B9A3C6E74266C2A091 /* Reflection.swift */; };
+		4F6CB07337985ECDA0F593DD /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185B5B623661B0E5AF1E2D0A /* PacketTunnelProvider.swift */; };
+		668895072D94FA15FCA7F5C2 /* Loopback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4167E11A687B6AD5A7CD93D6 /* Loopback.swift */; };
+		73012FF6F7F33402752F7711 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEA88F31670C673C9783884 /* Connection.swift */; };
+		9BA1F240D32F16B6FB0BDEE9 /* PinDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC54B7D0532E9A6A5CF63BF /* PinDrop.swift */; };
+		A9B9FD2F506BB73996F36934 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACF9F2FA424165AFBB5CB801 /* Assets.xcassets */; };
+		B3AB27236C440C316D99DD32 /* PinDropTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FA11D6BCCC51D5268EDAB518 /* PinDropTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B4D7410FC58501C30E4943D5 /* Pairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B923A0E0111A0C284B781C3 /* Pairing.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3EDC2E08D1F16D62CC8861E1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F09893D2BE1A04D3ECE97CB4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 919F69252A04B445813AE577;
+			remoteInfo = PinDropTunnel;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4345D6376C644A42AE5150BE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B3AB27236C440C316D99DD32 /* PinDropTunnel.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		185B5B623661B0E5AF1E2D0A /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
+		29C2FCC21495876345451A18 /* PinDrop.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PinDrop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B923A0E0111A0C284B781C3 /* Pairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pairing.swift; sourceTree = "<group>"; };
+		3CEA88F31670C673C9783884 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		4167E11A687B6AD5A7CD93D6 /* Loopback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loopback.swift; sourceTree = "<group>"; };
+		4DC54B7D0532E9A6A5CF63BF /* PinDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinDrop.swift; sourceTree = "<group>"; };
+		674061B9A3C6E74266C2A091 /* Reflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reflection.swift; sourceTree = "<group>"; };
+		ACF9F2FA424165AFBB5CB801 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FA11D6BCCC51D5268EDAB518 /* PinDropTunnel.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PinDropTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		453E869A7613E651FB2093C4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				29C2FCC21495876345451A18 /* PinDrop.app */,
+				FA11D6BCCC51D5268EDAB518 /* PinDropTunnel.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7907610BF7774822F585B576 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				ACF9F2FA424165AFBB5CB801 /* Assets.xcassets */,
+				3CEA88F31670C673C9783884 /* Connection.swift */,
+				4167E11A687B6AD5A7CD93D6 /* Loopback.swift */,
+				3B923A0E0111A0C284B781C3 /* Pairing.swift */,
+				4DC54B7D0532E9A6A5CF63BF /* PinDrop.swift */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		A51031837C21C9591C3B3252 /* Tunnel */ = {
+			isa = PBXGroup;
+			children = (
+				185B5B623661B0E5AF1E2D0A /* PacketTunnelProvider.swift */,
+				674061B9A3C6E74266C2A091 /* Reflection.swift */,
+			);
+			path = Tunnel;
+			sourceTree = "<group>";
+		};
+		D3384A0BF809AAD05BA4B1B1 = {
+			isa = PBXGroup;
+			children = (
+				7907610BF7774822F585B576 /* Source */,
+				A51031837C21C9591C3B3252 /* Tunnel */,
+				453E869A7613E651FB2093C4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4EFB44615424FE83B7B5EC5E /* PinDrop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EFF88E38C1C00C45C908657 /* Build configuration list for PBXNativeTarget "PinDrop" */;
+			buildPhases = (
+				3979998D1ABB4FDAD574C742 /* Sources */,
+				32509690390047115E888EFD /* Resources */,
+				4345D6376C644A42AE5150BE /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				933D3AC67C5F078372635782 /* PBXTargetDependency */,
+			);
+			name = PinDrop;
+			packageProductDependencies = (
+			);
+			productName = PinDrop;
+			productReference = 29C2FCC21495876345451A18 /* PinDrop.app */;
+			productType = "com.apple.product-type.application";
+		};
+		919F69252A04B445813AE577 /* PinDropTunnel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0DEE0701DC065ECD117B9C9F /* Build configuration list for PBXNativeTarget "PinDropTunnel" */;
+			buildPhases = (
+				A8EE7A0BB6B983E304958805 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PinDropTunnel;
+			packageProductDependencies = (
+			);
+			productName = PinDropTunnel;
+			productReference = FA11D6BCCC51D5268EDAB518 /* PinDropTunnel.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F09893D2BE1A04D3ECE97CB4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					4EFB44615424FE83B7B5EC5E = {
+						DevelopmentTeam = YOUR_TEAM_ID;
+					};
+					919F69252A04B445813AE577 = {
+						DevelopmentTeam = YOUR_TEAM_ID;
+					};
+				};
+			};
+			buildConfigurationList = DFFA69E6ECB76A5D644700E0 /* Build configuration list for PBXProject "PinDrop" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D3384A0BF809AAD05BA4B1B1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 453E869A7613E651FB2093C4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4EFB44615424FE83B7B5EC5E /* PinDrop */,
+				919F69252A04B445813AE577 /* PinDropTunnel */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		32509690390047115E888EFD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9B9FD2F506BB73996F36934 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3979998D1ABB4FDAD574C742 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				73012FF6F7F33402752F7711 /* Connection.swift in Sources */,
+				668895072D94FA15FCA7F5C2 /* Loopback.swift in Sources */,
+				B4D7410FC58501C30E4943D5 /* Pairing.swift in Sources */,
+				9BA1F240D32F16B6FB0BDEE9 /* PinDrop.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A8EE7A0BB6B983E304958805 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4F6CB07337985ECDA0F593DD /* PacketTunnelProvider.swift in Sources */,
+				1301D1120E06F138A812F035 /* Reflection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		933D3AC67C5F078372635782 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 919F69252A04B445813AE577 /* PinDropTunnel */;
+			targetProxy = 3EDC2E08D1F16D62CC8861E1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2C026F684E0078D707879007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PinDrop.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = "$(inherited) -L$(PROJECT_DIR)/Vendor -lidevice_ffi -framework Security -framework SystemConfiguration -lz -lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = cc.longlab.pindrop.local;
+				SDKROOT = iphoneos;
+				"SWIFT_OBJC_BRIDGING_HEADER[sdk=iphoneos*]" = Vendor/idevice.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5BB0899A8F8308960F88A249 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PinDropTunnel.entitlements;
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				INFOPLIST_FILE = TunnelInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cc.longlab.pindrop.local.tunnel;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8DDF57EBBFA54A053FBC2E42 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AFC5395851A9840D5DB67EEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PinDrop.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = "$(inherited) -L$(PROJECT_DIR)/Vendor -lidevice_ffi -framework Security -framework SystemConfiguration -lz -lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = cc.longlab.pindrop.local;
+				SDKROOT = iphoneos;
+				"SWIFT_OBJC_BRIDGING_HEADER[sdk=iphoneos*]" = Vendor/idevice.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F3CA6383F4800E4D34AFDD79 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F9F43ED0A831BA4C27CF724A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PinDropTunnel.entitlements;
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				INFOPLIST_FILE = TunnelInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cc.longlab.pindrop.local.tunnel;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0DEE0701DC065ECD117B9C9F /* Build configuration list for PBXNativeTarget "PinDropTunnel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9F43ED0A831BA4C27CF724A /* Debug */,
+				5BB0899A8F8308960F88A249 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9EFF88E38C1C00C45C908657 /* Build configuration list for PBXNativeTarget "PinDrop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C026F684E0078D707879007 /* Debug */,
+				AFC5395851A9840D5DB67EEE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DFFA69E6ECB76A5D644700E0 /* Build configuration list for PBXProject "PinDrop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3CA6383F4800E4D34AFDD79 /* Debug */,
+				8DDF57EBBFA54A053FBC2E42 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F09893D2BE1A04D3ECE97CB4 /* Project object */;
+}
