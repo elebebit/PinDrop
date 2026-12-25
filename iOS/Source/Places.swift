@@ -73,14 +73,20 @@ enum CoordinateParser {
 @MainActor final class PlaceStore: ObservableObject {
     @Published private(set) var favorites: [SavedPlace] = []
     @Published private(set) var recents: [SavedPlace] = []
+    @Published private(set) var lastSimulated: SavedPlace?
 
     private let favoritesKey = "pindrop.favorites.v1"
     private let recentsKey = "pindrop.recents.v1"
+    private let simulatedKey = "pindrop.simulated.v1"
     private let maxRecents = 12
 
     init() {
         favorites = load(forKey: favoritesKey)
         recents = load(forKey: recentsKey)
+        if let data = UserDefaults.standard.data(forKey: simulatedKey),
+           let decoded = try? JSONDecoder().decode(SavedPlace.self, from: data) {
+            lastSimulated = decoded
+        }
     }
 
     func favorite(for coordinate: CLLocationCoordinate2D) -> SavedPlace? {
@@ -140,6 +146,21 @@ enum CoordinateParser {
     func clearRecents() {
         recents = []
         save(recents, forKey: recentsKey)
+    }
+
+    func setLastSimulated(name: String, coordinate: CLLocationCoordinate2D) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let label = trimmed.isEmpty ? "地图选点" : trimmed
+        let item = SavedPlace(name: label, coordinate: coordinate)
+        lastSimulated = item
+        if let data = try? JSONEncoder().encode(item) {
+            UserDefaults.standard.set(data, forKey: simulatedKey)
+        }
+    }
+
+    func clearLastSimulated() {
+        lastSimulated = nil
+        UserDefaults.standard.removeObject(forKey: simulatedKey)
     }
 
     private func load(forKey key: String) -> [SavedPlace] {

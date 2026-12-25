@@ -129,11 +129,15 @@ struct MapScreen: View {
                     status = try await vpn.perform(command, phone: phone) { status = $0 }
                     simulated = name
                     places.recordRecent(name: name, coordinate: coordinate)
+                    places.setLastSimulated(name: name, coordinate: coordinate)
                 case .clear, .check:
                     let task = UIApplication.shared.beginBackgroundTask(withName: "定位操作")
                     defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
                     status = try await vpn.perform(command, phone: phone) { status = $0 }
-                    if case .clear = command { simulated = nil }
+                    if case .clear = command {
+                        simulated = nil
+                        places.clearLastSimulated()
+                    }
                 }
                 successTick += 1
             }
@@ -142,6 +146,28 @@ struct MapScreen: View {
                 status = error.localizedDescription
                 errorTick += 1
             }
+        }
+    }
+
+    private func syncSimulatedState(for state: NEVPNStatus) {
+        switch state {
+        case .connected:
+            if simulated == nil, let saved = places.lastSimulated {
+                simulated = saved.name
+                if point == nil {
+                    point = saved.coordinate
+                    name = saved.name
+                    withAnimation(.easeInOut(duration: 0.45)) {
+                        camera = .region(.init(center: saved.coordinate, latitudinalMeters: 1200, longitudinalMeters: 1200))
+                    }
+                }
+            }
+        case .disconnected, .invalid:
+            simulated = nil
+            places.clearLastSimulated()
+            phone.discardDisconnectedSession()
+        default:
+            break
         }
     }
 
@@ -357,13 +383,13 @@ struct MapScreen: View {
             } catch { status = error.localizedDescription }
             setup = true
         }
-        .task { await vpn.refresh() }
+        .task {
+            await vpn.refresh()
+            syncSimulatedState(for: vpn.state)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NEVPNStatusDidChange)) { _ in vpn.update() }
         .onChange(of: vpn.state) { _, state in
-            if state == .disconnected || state == .invalid {
-                simulated = nil
-                phone.discardDisconnectedSession()
-            }
+            syncSimulatedState(for: state)
         }
         .sheet(isPresented: $showPlaces) {
             SavedPlacesSheet(store: places) { saved in
