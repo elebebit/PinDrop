@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1301D1120E06F138A812F035 /* Reflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674061B9A3C6E74266C2A091 /* Reflection.swift */; };
+		4B7BDB837AD0FA8477C50042 /* Places.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038B60163AE2FE4C31F48698 /* Places.swift */; };
 		4F6CB07337985ECDA0F593DD /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185B5B623661B0E5AF1E2D0A /* PacketTunnelProvider.swift */; };
 		668895072D94FA15FCA7F5C2 /* Loopback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4167E11A687B6AD5A7CD93D6 /* Loopback.swift */; };
 		73012FF6F7F33402752F7711 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEA88F31670C673C9783884 /* Connection.swift */; };
@@ -42,6 +43,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		038B60163AE2FE4C31F48698 /* Places.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Places.swift; sourceTree = "<group>"; };
 		185B5B623661B0E5AF1E2D0A /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
 		29C2FCC21495876345451A18 /* PinDrop.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PinDrop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B923A0E0111A0C284B781C3 /* Pairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pairing.swift; sourceTree = "<group>"; };
@@ -71,6 +73,7 @@
 				4167E11A687B6AD5A7CD93D6 /* Loopback.swift */,
 				3B923A0E0111A0C284B781C3 /* Pairing.swift */,
 				4DC54B7D0532E9A6A5CF63BF /* PinDrop.swift */,
+				038B60163AE2FE4C31F48698 /* Places.swift */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -190,6 +193,7 @@
 				668895072D94FA15FCA7F5C2 /* Loopback.swift in Sources */,
 				B4D7410FC58501C30E4943D5 /* Pairing.swift in Sources */,
 				9BA1F240D32F16B6FB0BDEE9 /* PinDrop.swift in Sources */,
+				4B7BDB837AD0FA8477C50042 /* Places.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

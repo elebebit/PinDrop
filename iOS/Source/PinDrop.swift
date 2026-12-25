@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 struct MapScreen: View {
     @StateObject private var pairing = Pairing()
     @StateObject private var vpn = Loopback()
+    @StateObject private var places = PlaceStore()
+    @StateObject private var completer = SearchCompleter()
     @State private var phone = Phone()
     @State private var camera: MapCameraPosition = .automatic
     @State private var point: CLLocationCoordinate2D?
@@ -18,33 +20,66 @@ struct MapScreen: View {
     @State private var results: [MKMapItem] = []
     @State private var search: MKLocalSearch?
     @State private var setup = false
+    @State private var showPlaces = false
     @State private var importing = false
     @State private var remove = false
     @State private var busy = false
     @State private var status = ""
     @State private var simulated: String?
     @State private var failed = false
+    @State private var selectionTick = 0
     @FocusState private var typing: Bool
+
+    private var parsedCoordinate: CLLocationCoordinate2D? {
+        CoordinateParser.parse(query)
+    }
+
+    private var hasDropdown: Bool {
+        parsedCoordinate != nil || !results.isEmpty || !completer.suggestions.isEmpty
+    }
 
     func select(_ value: CLLocationCoordinate2D, title: String = "地图选点", focus: Bool = false) {
         guard !busy, CLLocationCoordinate2DIsValid(value) else { return }
         search?.cancel()
         search = nil
         results = []
+        completer.clear()
         typing = false
         point = value
-        name = title
+        name = places.favorite(for: value)?.name ?? title
         status = ""
+        selectionTick += 1
         if focus { camera = .region(.init(center: value, latitudinalMeters: 1200, longitudinalMeters: 1200)) }
     }
+
     func find() {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
+        if let coordinate = CoordinateParser.parse(term) {
+            select(coordinate, title: "指定坐标", focus: true)
+            places.recordRecent(name: "指定坐标", coordinate: coordinate)
+            return
+        }
         typing = false
         search?.cancel()
         results = []
+        completer.clear()
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = term
+        runSearch(request)
+    }
+
+    func selectCompletion(_ completion: MKLocalSearchCompletion) {
+        typing = false
+        search?.cancel()
+        results = []
+        completer.clear()
+        query = completion.title
+        let request = MKLocalSearch.Request(completion: completion)
+        runSearch(request, autoSelectFirst: true, fallbackTitle: completion.title)
+    }
+
+    private func runSearch(_ request: MKLocalSearch.Request, autoSelectFirst: Bool = false, fallbackTitle: String? = nil) {
         let operation = MKLocalSearch(request: request)
         search = operation
         status = "正在搜索…"
@@ -53,11 +88,20 @@ struct MapScreen: View {
             do {
                 let response = try await operation.start()
                 guard search === operation else { return }
-                results = response.mapItems
-                status = results.isEmpty ? "没有找到地点，请试试完整地址。" : ""
-            } catch { if search === operation { status = error.localizedDescription } }
+                if autoSelectFirst, let first = response.mapItems.first {
+                    let title = first.name ?? fallbackTitle ?? "搜索结果"
+                    select(first.placemark.coordinate, title: title, focus: true)
+                    places.recordRecent(name: title, coordinate: first.placemark.coordinate)
+                } else {
+                    results = response.mapItems
+                    status = results.isEmpty ? "没有找到地点，请试试完整地址或直接输入经纬度。" : ""
+                }
+            } catch {
+                if search === operation { status = error.localizedDescription }
+            }
         }
     }
+
     func send(_ command: Command) {
         guard !busy else { return }
         search?.cancel()
@@ -71,17 +115,23 @@ struct MapScreen: View {
                 switch command {
                 case .pair, .load, .forget:
                     status = try await phone.run(command)
-                case .set, .clear, .check:
+                case .set(let coordinate):
                     let task = UIApplication.shared.beginBackgroundTask(withName: "定位操作")
                     defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
                     status = try await vpn.perform(command, phone: phone) { status = $0 }
-                    if case .set = command { simulated = name }
+                    simulated = name
+                    places.recordRecent(name: name, coordinate: coordinate)
+                case .clear, .check:
+                    let task = UIApplication.shared.beginBackgroundTask(withName: "定位操作")
+                    defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
+                    status = try await vpn.perform(command, phone: phone) { status = $0 }
                     if case .clear = command { simulated = nil }
                 }
             }
             catch { failed = true; status = error.localizedDescription }
         }
     }
+
     var body: some View {
         MapReader { proxy in
             Map(position: $camera) {
@@ -91,17 +141,23 @@ struct MapScreen: View {
                 if let value = proxy.convert(tap, from: .local) { select(value) }
             }
         }
+        .sensoryFeedback(.selection, trigger: selectionTick)
         .safeAreaInset(edge: .top) {
             VStack(spacing: 10) {
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                        TextField("搜索地点或地址", text: $query)
+                        TextField("搜索地点或输入经纬度", text: $query)
                             .focused($typing).submitLabel(.search).onSubmit(find)
+                            .onChange(of: query) { _, newValue in
+                                results = []
+                                completer.update(query: newValue)
+                            }
                         if !query.isEmpty {
                             Button {
                                 query = ""
                                 results = []
+                                completer.clear()
                                 search?.cancel()
                                 search = nil
                                 status = ""
@@ -111,34 +167,84 @@ struct MapScreen: View {
                         }
                     }.padding(.horizontal, 16).frame(height: 50)
                         .background(.regularMaterial, in: Capsule())
+
+                    Button { typing = false; showPlaces = true } label: {
+                        Image(systemName: "star.fill").font(.title3)
+                            .frame(width: 50, height: 50).background(.regularMaterial, in: Circle())
+                    }.accessibilityLabel("收藏与历史").foregroundStyle(.orange)
+
                     Button { typing = false; setup = true } label: {
                         Image(systemName: "gearshape.fill").font(.title3)
                             .frame(width: 50, height: 50).background(.regularMaterial, in: Circle())
                     }.accessibilityLabel("连接设置").foregroundStyle(.primary)
                 }
-                if !results.isEmpty {
+
+                if hasDropdown {
                     ScrollView {
                         LazyVStack(spacing: 0) {
-                            ForEach(results, id: \.self) { item in
+                            if let coordinate = parsedCoordinate {
                                 Button {
-                                    select(item.placemark.coordinate, title: item.name ?? "搜索结果", focus: true)
+                                    select(coordinate, title: "指定坐标", focus: true)
+                                    places.recordRecent(name: "指定坐标", coordinate: coordinate)
                                 } label: {
                                     HStack(spacing: 12) {
-                                        Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(.blue)
+                                        Image(systemName: "location.north.circle.fill").font(.title2).foregroundStyle(.red)
                                         VStack(alignment: .leading, spacing: 3) {
-                                            Text(item.name ?? "未命名地点").fontWeight(.medium)
-                                            Text(item.placemark.title ?? "").font(.caption).foregroundStyle(.secondary)
+                                            Text("前往坐标").fontWeight(.medium)
+                                            Text(String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude))
+                                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                         }
                                         Spacer()
-                                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                        Image(systemName: "arrow.right.circle.fill").font(.subheadline).foregroundStyle(.blue)
                                     }.padding(14).contentShape(Rectangle())
                                 }.buttonStyle(.plain)
-                                Divider().padding(.leading, 48)
+                            } else if !results.isEmpty {
+                                ForEach(results, id: \.self) { item in
+                                    Button {
+                                        let title = item.name ?? "搜索结果"
+                                        select(item.placemark.coordinate, title: title, focus: true)
+                                        places.recordRecent(name: title, coordinate: item.placemark.coordinate)
+                                    } label: {
+                                        HStack(spacing: 12) {
+                                            Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(.blue)
+                                            VStack(alignment: .leading, spacing: 3) {
+                                                Text(item.name ?? "未命名地点").fontWeight(.medium)
+                                                Text(item.placemark.title ?? "").font(.caption).foregroundStyle(.secondary)
+                                            }
+                                            Spacer()
+                                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                        }.padding(14).contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                    Divider().padding(.leading, 48)
+                                }
+                            } else {
+                                ForEach(Array(completer.suggestions.enumerated()), id: \.offset) { _, item in
+                                    Button {
+                                        selectCompletion(item)
+                                    } label: {
+                                        HStack(spacing: 12) {
+                                            Image(systemName: "magnifyingglass.circle.fill").font(.title2).foregroundStyle(.secondary)
+                                            VStack(alignment: .leading, spacing: 3) {
+                                                Text(item.title).fontWeight(.medium).lineLimit(1)
+                                                if !item.subtitle.isEmpty {
+                                                    Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                                }
+                                            }
+                                            Spacer()
+                                            Image(systemName: "arrow.up.left").font(.caption).foregroundStyle(.secondary)
+                                        }.padding(14).contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                    Divider().padding(.leading, 48)
+                                }
                             }
                         }
-                    }.frame(maxHeight: 185).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                    }.frame(maxHeight: 220).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
                 }
-            }.padding(.horizontal, 16).padding(.top, 6).shadow(color: .black.opacity(0.09), radius: 8, y: 3).disabled(busy)
+            }
+            .padding(.horizontal, 16).padding(.top, 6)
+            .shadow(color: .black.opacity(0.09), radius: 8, y: 3)
+            .animation(.snappy(duration: 0.22), value: hasDropdown)
+            .disabled(busy)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
@@ -147,6 +253,23 @@ struct MapScreen: View {
                         .font(.title2).foregroundStyle(point == nil ? Color.blue : Color.red)
                     Text(point == nil ? "轻点地图选择位置" : name).font(.headline).lineLimit(2)
                     Spacer()
+                    if let point {
+                        let starred = places.isFavorite(point)
+                        Button {
+                            let added = places.toggleFavorite(name: name, coordinate: point)
+                            if added, let saved = places.favorite(for: point) {
+                                name = saved.name
+                            }
+                            selectionTick += 1
+                        } label: {
+                            Image(systemName: starred ? "star.fill" : "star")
+                                .font(.title3)
+                                .foregroundStyle(starred ? Color.orange : Color.secondary)
+                                .padding(4)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(starred ? "取消收藏" : "收藏此地点")
+                    }
                     if phone.paired {
                         Label(vpn.state == .connected ? "VPN 已连接" : "已配对", systemImage: "circle.fill")
                             .font(.caption2.weight(.medium)).foregroundStyle(vpn.state == .connected ? Color.green : Color.secondary)
@@ -179,11 +302,14 @@ struct MapScreen: View {
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .shadow(color: .black.opacity(0.1), radius: 12, y: 4)
-                .padding(.horizontal, 14).padding(.bottom, 8).disabled(busy)
+                .padding(.horizontal, 14).padding(.bottom, 8)
+                .animation(.snappy(duration: 0.22), value: point != nil)
+                .disabled(busy)
         }
         .task {
             #if targetEnvironment(simulator) && DEBUG
             if ProcessInfo.processInfo.arguments.contains("--show-setup") { setup = true }
+            if ProcessInfo.processInfo.arguments.contains("--show-places") { showPlaces = true }
             #endif
             let incoming = URL.temporaryDirectory.appendingPathComponent("PinDrop-import.plist")
             guard !phone.paired, !busy, FileManager.default.fileExists(atPath: incoming.path) else { return }
@@ -201,6 +327,11 @@ struct MapScreen: View {
             if state == .disconnected || state == .invalid {
                 simulated = nil
                 phone.discardDisconnectedSession()
+            }
+        }
+        .sheet(isPresented: $showPlaces) {
+            SavedPlacesSheet(store: places) { saved in
+                select(saved.coordinate, title: saved.name, focus: true)
             }
         }
         .sheet(isPresented: $setup) {
